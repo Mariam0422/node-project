@@ -1,4 +1,5 @@
 import express from "express";
+import multer from "multer";
 import mongoose from "mongoose";
 import { registorValidator, loginValidator, postCreateValidation } from "./validations.js";
 import checkAuth from "./utils/checkAuth.js";
@@ -12,12 +13,36 @@ mongoose
 
 const app = express();
 
+const storage = multer.diskStorage({
+  destination: (_, __, cb) => {
+    cb(null, 'uploads');
+  },
+  filename: (_, file, cb) => {
+    cb(null, file.originalname);
+  },
+});
+
+const upload = multer({storage});
+
 app.use(express.json());
 
 app.post("/auth/login", loginValidator, login);
 app.post("/auth/register", registorValidator, register);
 app.get("/auth/me", checkAuth, getMe);
 
+app.post("/upload", checkAuth, upload.single('image'), (req, res) => {
+  try{
+  res.json({
+    url: `/uploads/${req.file.originalname}`
+  })
+  } catch (err){
+      console.log(err); 
+      return res.status(500).json({
+        message: "error"
+      })     
+  }
+
+});
 
 app.get("/posts", getAll )
 app.get("/posts/:id", getOne)
