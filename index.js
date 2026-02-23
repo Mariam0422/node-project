@@ -2,9 +2,9 @@ import express from "express";
 import multer from "multer";
 import mongoose from "mongoose";
 import { registorValidator, loginValidator, postCreateValidation } from "./validations.js";
-import checkAuth from "./utils/checkAuth.js";
 import { register, login, getMe } from "./controllers/UserVontroller.js";
 import { create, getAll, getOne, remove, update } from "./controllers/PostController.js";
+import { handleValidationErrors, checkAuth} from "./utils/index.js";
 
 mongoose
   .connect(`mongodb+srv://mariam:Ahm79971@cluster1.1wkumip.mongodb.net/blog`)
@@ -27,8 +27,8 @@ const upload = multer({storage});
 app.use(express.json());
 app.use("/uploads", express.static("uploads"))
 
-app.post("/auth/login", loginValidator, login);
-app.post("/auth/register", registorValidator, register);
+app.post("/auth/login", loginValidator, handleValidationErrors,  login);
+app.post("/auth/register", registorValidator, handleValidationErrors,  register);
 app.get("/auth/me", checkAuth, getMe);
 
 app.post("/upload", checkAuth, upload.single('image'), (req, res) => {
@@ -47,9 +47,9 @@ app.post("/upload", checkAuth, upload.single('image'), (req, res) => {
 
 app.get("/posts", getAll )
 app.get("/posts/:id", getOne)
-app.post("/posts",checkAuth, postCreateValidation, create);
+app.post("/posts",checkAuth, postCreateValidation,handleValidationErrors, create);
 app.delete("/posts/:id", checkAuth, remove);
-app.patch("/posts/:id", checkAuth, postCreateValidation, update);
+app.patch("/posts/:id", checkAuth, postCreateValidation, handleValidationErrors, update);
 
 app.listen(4444, (err) => {
   if (err) {
