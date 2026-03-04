@@ -12,7 +12,7 @@ const PostSchema = new mongoose.Schema(
       unique: true,
     },
     tags: {
-      type: String,
+      type: [String],
       default: [],
     },
     viewsCount: {
@@ -22,9 +22,9 @@ const PostSchema = new mongoose.Schema(
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true
+      required: true,
     },
-    imageUrl: String
+    imageUrl: String,
   },
   {
     timestamps: true,

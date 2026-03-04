@@ -1,9 +1,10 @@
 import express from "express";
 import multer from "multer";
 import mongoose from "mongoose";
+import cors from 'cors';
 import { registorValidator, loginValidator, postCreateValidation } from "./validations.js";
 import { register, login, getMe } from "./controllers/UserVontroller.js";
-import { create, getAll, getOne, remove, update } from "./controllers/PostController.js";
+import { create, getAll, getOne, getLastTags, remove, update } from "./controllers/PostController.js";
 import { handleValidationErrors, checkAuth} from "./utils/index.js";
 
 mongoose
@@ -25,6 +26,7 @@ const storage = multer.diskStorage({
 const upload = multer({storage});
 
 app.use(express.json());
+app.use(cors()); 
 app.use("/uploads", express.static("uploads"))
 
 app.post("/auth/login", loginValidator, handleValidationErrors,  login);
@@ -44,8 +46,9 @@ app.post("/upload", checkAuth, upload.single('image'), (req, res) => {
   }
 
 });
-
+app.get("/tags", getLastTags )
 app.get("/posts", getAll )
+app.get("/posts/tags", getLastTags )
 app.get("/posts/:id", getOne)
 app.post("/posts",checkAuth, postCreateValidation,handleValidationErrors, create);
 app.delete("/posts/:id", checkAuth, remove);
